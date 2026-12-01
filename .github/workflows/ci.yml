@@ -18,7 +18,7 @@ jobs:
   # with a new lint can turn a pull request red: fix that in its own PR, never by loosening the script.
   qml:
     runs-on: ubuntu-26.04
-    container: archlinux:latest@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899
+    container: archlinux:latest@sha256:2c5ac1ad1892a11f26b77c0de62d15556ab4b11e97c166db9706f13e35ab77a7
     timeout-minutes: 15
     steps:
       - run: pacman -Syu --noconfirm --needed qt6-declarative
@@ -31,7 +31,7 @@ jobs:
   # The JavaScript modules (lib/*.mjs): their tests in node and in the QML engine.
   js:
     runs-on: ubuntu-26.04
-    container: archlinux:latest@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899
+    container: archlinux:latest@sha256:2c5ac1ad1892a11f26b77c0de62d15556ab4b11e97c166db9706f13e35ab77a7
     timeout-minutes: 15
     steps:
       - run: pacman -Syu --noconfirm --needed qt6-declarative nodejs
@@ -64,7 +64,7 @@ jobs:
 
   shellcheck:
     runs-on: ubuntu-26.04
-    container: archlinux:latest@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899
+    container: archlinux:latest@sha256:2c5ac1ad1892a11f26b77c0de62d15556ab4b11e97c166db9706f13e35ab77a7
     timeout-minutes: 15
     steps:
       - run: pacman -Syu --noconfirm --needed shellcheck
