@@ -8,7 +8,10 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
-Pairs with the unreleased obsbot4linux changes after 1.0.1 (hellwand/obsbot4linux#366, #377, #99).
+## [1.1.0] - 2026-12-03
+
+Pairs with obsbot4linux 1.1.0: the "–" for unread values and the focus controls need it
+(hellwand/obsbot4linux#366, #377, #99).
 
 ### Added
 

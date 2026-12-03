@@ -133,7 +133,6 @@ export default {
     }
    ],
    "default": 1,
-   "live": "auto",
    "settle_ms": 3000
   },
   "exposure.hdr": {
@@ -202,7 +201,6 @@ export default {
     }
    ],
    "default": 33000,
-   "live": "auto",
    "settle_ms": 3000
   },
   "focus.mode": {
@@ -232,7 +230,7 @@ export default {
    "nullable": false,
    "readback": true,
    "asleep": "unknown",
-   "no_effect": true,
+   "no_effect": false,
    "min": 0,
    "max": 100,
    "step": 1,
