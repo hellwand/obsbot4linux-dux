@@ -8,7 +8,7 @@ import "../fixtures/tiny2lite.description.mjs" as Lite
 // lists in `unread` (exposure time and gain while the exposure is automatic, obsbot4linux #366)
 // shows "–" and not the last value kept in the state, and a slider with hideNoEffect (focus
 // position) is hidden for a camera whose description marks the leaf as having no effect. Uses
-// the Tiny 2 Lite description synced from obsbot4linux (1.0.1) and the widget's own value rules
+// the Tiny 2 Lite description synced from obsbot4linux (1.1.0) and the widget's own value rules
 // (lib/values.mjs). Run by scripts/check-components.sh.
 Item {
     id: test
@@ -109,19 +109,25 @@ Item {
         });
         check("unread again: no value", gain.shownValue === null && gain.formatValue(gain.value) === "–");
 
-        // the synced description is the tool's 1.0.1: focus position has no effect there, so no
-        // slider; the description of the tool after the manual focus measurement (obsbot4linux
-        // #99) says it has one
-        check("focus position without effect is hidden", !focus.visible);
-        const effect = JSON.parse(JSON.stringify(Lite.default));
-        effect.settings["focus.position"].no_effect = false;
+        // the synced description is the tool's 1.1.0, where the manual focus measurement
+        // (obsbot4linux #99) gives the position an effect: slider shown. A camera whose description
+        // marks it as having no effect (as 1.0.x did for the Tiny 2 Lite) must not get the slider.
+        check("focus position with effect is shown", focus.visible);
+        const none = JSON.parse(JSON.stringify(Lite.default));
+        none.settings["focus.position"].no_effect = true;
         test.device = Object.assign({
             available: true,
             support: "tested"
-        }, effect);
+        }, none);
         link.revision += 1;
-        check("focus position with effect is shown", focus.visible);
+        check("focus position without effect is hidden", !focus.visible);
         check("the other sliders stay", gain.visible);
+        test.device = Object.assign({
+            available: true,
+            support: "tested"
+        }, JSON.parse(JSON.stringify(Lite.default)));
+        link.revision += 1;
+        check("focus position shown again with the synced description", focus.visible);
 
         // the position does nothing until the focus is manual: greyed out, with the reason
         reveal({
