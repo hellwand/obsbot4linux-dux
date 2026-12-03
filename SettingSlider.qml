@@ -15,6 +15,8 @@ LabeledSlider {
     property string text: ""
     // "" for a number leaf; "min" or "max" for one end of a range leaf
     property string component: ""
+    // true: hidden while the description marks the leaf as having no visible effect
+    property bool hideNoEffect: false
 
     readonly property var setting: link.setting(path)
     readonly property var bounds: setting === null ? null : component === "" ? Describe.numberSpec(setting) : Describe.numberSpec(setting, component)
@@ -28,7 +30,7 @@ LabeledSlider {
         return component === "" ? shownValue : shownValue[component];
     }
 
-    visible: link.has(path) && steps !== null
+    visible: link.has(path) && steps !== null && !(hideNoEffect && setting?.no_effect === true)
     enabled: block === null
     opacity: enabled ? 1 : 0.38
     label: text + (link.status(path) === "pending" ? " · pending" : "") + (link.setting(path)?.no_effect ? " · no visible effect" : "") + (block !== null && block.reason === "requires" ? " · needs " + block.needs.map(n => n.path + " = " + n.equals).join(", ") : "")

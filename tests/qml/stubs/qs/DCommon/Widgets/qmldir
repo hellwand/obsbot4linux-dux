@@ -1,2 +1,3 @@
 module qs.DCommon.Widgets
 DFilterChips 1.0 DFilterChips.qml
+DSlider 1.0 DSlider.qml

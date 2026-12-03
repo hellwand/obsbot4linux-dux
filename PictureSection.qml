@@ -2,8 +2,8 @@ import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
 
-// HDR, exposure and its metering, exposure time and gain, every control on a path of the
-// selected camera's description
+// HDR, exposure and its metering, exposure time and gain, focus mode and position, every control
+// on a path of the selected camera's description
 SectionCard {
     id: section
 
@@ -51,5 +51,24 @@ SectionCard {
         link: section.ctl.link
         path: "exposure.gain"
         text: "Gain"
+    }
+
+    // Focus follows the description: shown only for a camera whose focus has an effect
+    // (`no_effect` false); the position is blocked, with the reason, until the focus is manual
+    SettingChips {
+        width: parent.width
+        link: section.ctl.link
+        path: "focus.mode"
+        text: "Focus"
+        labels: section.ctl.labels("focus.mode")
+        visible: link.has(path) && link.setting(path)?.no_effect !== true
+    }
+
+    SettingSlider {
+        width: parent.width
+        link: section.ctl.link
+        path: "focus.position"
+        text: "Focus position"
+        hideNoEffect: true
     }
 }

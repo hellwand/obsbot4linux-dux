@@ -72,8 +72,9 @@ goes to its default tab, ordered by its place in the old column.
 - hand tracking (Tracking card, while Hand is the mode): area sliders, pan and tilt
   switches, return time and a gimbal switch (the camera cannot report it, the switch shows
   "not known" until it is set here)
-- picture: HDR, exposure Auto / Manual and metering Face / Global; exposure time is greyed out,
-  with the reason, until the exposure is manual
+- picture: HDR, exposure Auto / Manual and metering Face / Global; exposure time and gain are greyed out,
+  with the reason, until the exposure is manual (they show "–" while the camera does not report them); focus mode and
+  focus position when the camera's focus has an effect (the position needs Manual)
 - camera: field of view, status LED brightness and LED blink (the camera cannot report it, the switch shows "not known" until it is set here), mirror, invert; read-only firmware, anti-flicker, frame rate, digital zoom
 - sleep: auto-sleep (a switch and its time) and the picture while asleep; tracking mode at power-on, stored in the camera (the camera applies it when it is powered on, not when it wakes from sleep); the camera ignores a stored wake-up zoom, so it is shown only in the Camera card
 - image adjustments: brightness, contrast, saturation, sharpness, backlight

@@ -131,6 +131,26 @@ export const tests = {
     );
     eq(shown(s, null, "not.there"), null);
   },
+  // obsbot4linux #366 / #377: while the exposure is automatic the camera does not report its
+  // time and gain, and while it sleeps its live pose is not read; the state keeps the last values
+  // and lists the leaves in `unread`. A control must not show them as current.
+  "a leaf in unread shows no value, a pending or own one still wins": () => {
+    const s = {
+      available: true,
+      pending: {},
+      unread: ["exposure.gain", "gimbal.pan"],
+      exposure: { mode: "auto", gain: 240 },
+      gimbal: { pan: 12.5, tilt: -3 },
+    };
+    eq(shown(s, null, "exposure.gain"), null);
+    eq(shown(s, null, "gimbal.pan"), null);
+    eq(shown(s, null, "gimbal.tilt"), -3);
+    const own = new OwnValues();
+    own.add(1, { "exposure.gain": 300 });
+    eq(shown(s, own, "exposure.gain"), 300);
+    const pending = Object.assign({}, s, { pending: { "gimbal.pan": 0 } });
+    eq(shown(pending, null, "gimbal.pan"), 0);
+  },
   // One control, one request, only what the user changed (spec 2)
   "an area edit sends only the leaves that changed": () => {
     const s = STATES[A.id].state;
