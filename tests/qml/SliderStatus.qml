@@ -123,6 +123,22 @@ Item {
         check("focus position with effect is shown", focus.visible);
         check("the other sliders stay", gain.visible);
 
+        // the position does nothing until the focus is manual: greyed out, with the reason
+        reveal({
+            focus: {
+                mode: "continuous",
+                position: 12
+            }
+        });
+        check("focus position blocked while continuous", !focus.enabled && focus.label.indexOf(" · needs focus.mode = manual") >= 0);
+        reveal({
+            focus: {
+                mode: "manual",
+                position: 12
+            }
+        });
+        check("focus position enabled in manual", focus.enabled && focus.label.indexOf("needs") < 0);
+
         console.log("check-components: " + passed + " passed, " + failed + " failed");
         Qt.exit(failed === 0 && passed > 0 ? 0 : 1);
     }

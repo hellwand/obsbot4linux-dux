@@ -61,7 +61,8 @@ SectionCard {
         path: "focus.mode"
         text: "Focus"
         labels: section.ctl.labels("focus.mode")
-        visible: link.has(path) && link.setting(path)?.no_effect !== true
+        hideNoEffect: true
+        hideWithPath: "focus.position"
     }
 
     SettingSlider {

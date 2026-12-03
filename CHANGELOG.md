@@ -13,9 +13,11 @@ Pairs with the unreleased obsbot4linux changes after 1.0.1 (hellwand/obsbot4linu
 ### Added
 
 - Picture card: Focus (AF mode) and Focus position, shown only when the camera's description says
-  the focus has an effect. From the obsbot4linux that measured manual focus on the Tiny 2 Lite
-  (Refs hellwand/obsbot4linux#99) the position moves the lens; it stays greyed out, with the
-  reason, until the focus is Manual. The focus point (click to focus) is not offered.
+  the focus has an effect (a camera whose position has no effect gets no mode chips either, so
+  nobody picks Manual and ends up without a position). From the obsbot4linux that measured manual
+  focus on the Tiny 2 Lite (Refs hellwand/obsbot4linux#99) the position moves the lens; it stays
+  greyed out, with the reason, until the focus is Manual. The focus point (click to focus) is not
+  offered.
 
 ### Fixed
 
@@ -23,6 +25,8 @@ Pairs with the unreleased obsbot4linux changes after 1.0.1 (hellwand/obsbot4linu
   state keeps: exposure time and gain while the exposure is automatic (hellwand/obsbot4linux#366),
   and the Framing card's pan and tilt readout while the camera sleeps (hellwand/obsbot4linux#377).
   While the pose is not read the gimbal arrows stay disabled, as they were before the first read.
+  This includes leaves whose last read failed (protocol-2.md section 7): they show "–" now, not
+  the kept value.
 
 ## [1.0.1] - 2026-11-26
 
