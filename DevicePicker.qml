@@ -3,8 +3,8 @@ import qs.Common
 import qs.DCommon.Widgets
 import "lib/devices.mjs" as Devices
 
-// The cameras the daemon lists, one chip each, with the marks "untested" and "unsupported" and
-// "unplugged". Picking a chip only chooses which camera the widget shows: no request goes out.
+// The cameras the daemon lists, one chip each, with the marks "untested", "unsupported",
+// "unplugged" and "updating" (held by the firmware updater). Picking a chip only chooses which camera the widget shows: no request goes out.
 // An unsupported camera shows no controls, only the hint to report it (spec 8.4 step 3).
 Item {
     id: picker
