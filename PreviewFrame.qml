@@ -50,9 +50,16 @@ ClippingRectangle {
     readonly property bool previewShown: ctl.previewOn && ctl.live && !videoMissing && !videoFailed && !waking
     readonly property bool overlayShown: !previewShown || (interactive && frameHover.hovered)
     // A click on the picture moves the gimbal: only while the picture runs, the camera is awake,
-    // not held for a firmware update, and gimbal.move is usable
+    // not held for a firmware update, and gimbal.move is usable. The pose must be live (the pose
+    // topic subscribed: without it the stored pose goes stale when anything else moves the gimbal),
+    // pose and zoom read, and the field of view Wide (the constants are Wide's; Medium and Narrow
+    // crop the picture by a factor that is not measured yet).
     readonly property var moveSpec: Gimbal.moveSpec(ctl.link.device)
     readonly property bool clickable: interactive && previewShown && moveSpec !== null && ctl.link.leasedBy === "" && ctl.link.blocked("gimbal.move") === null
+        && ctl.link.wantedTopics.includes("pose")
+        && typeof ctl.link.value("gimbal.pan") === "number" && typeof ctl.link.value("gimbal.tilt") === "number"
+        && typeof ctl.link.value("zoom.factor") === "number"
+        && (ctl.link.value("zoom.field_of_view") ?? "wide") === "wide"
     readonly property var hint: previewShown
         ? { icon: "visibility", title: "Preview is on", body: (clickable ? "Click the picture to centre it on that point. " : "") + "No other app can use the camera while it's on. Stop it before a call.", button: "Stop preview", buttonIcon: "stop" }
         : ctl.problem !== null
