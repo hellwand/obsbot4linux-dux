@@ -11,9 +11,7 @@ SectionCard {
     property var ctl
 
     readonly property var moveSpec: Gimbal.moveSpec(ctl.link.device)
-    // The target of the last own move and when it went out ({pan, tilt, at}); the base of the
-    // next step for STEP_BASE_MS (decision 12)
-    property var lastMove: null
+    // The last own move (ctl.link.lastMove) is the base of the next step for STEP_BASE_MS (decision 12)
     // The arrows need a pose to step from; while it is not read they are disabled
     readonly property bool poseKnown: typeof ctl.link.value("gimbal.pan") === "number" && typeof ctl.link.value("gimbal.tilt") === "number"
     // The centre button needs 0 inside both bounds of gimbal.move
@@ -25,11 +23,11 @@ SectionCard {
             return;
         const pose = { pan: ctl.link.value("gimbal.pan"), tilt: ctl.link.value("gimbal.tilt") };
         const sign = Gimbal.panLeftSign(ctl.link.camState);
-        const target = Gimbal.stepTarget(moveSpec, pose, lastMove, Date.now(), dPan * sign, dTilt);
+        const target = Gimbal.stepTarget(moveSpec, pose, ctl.link.lastMove, Date.now(), dPan * sign, dTilt);
         // no pose to step from: nothing is sent (the widget never makes a target up)
         if (target === null)
             return;
-        lastMove = { pan: target.pan, tilt: target.tilt, at: Date.now() };
+        ctl.link.lastMove = { pan: target.pan, tilt: target.tilt, at: Date.now() };
         const request = Gimbal.moveRequest(target);
         ctl.link.act(request.action, request.params);
     }
@@ -75,7 +73,7 @@ SectionCard {
                 tooltipText: "Center"
                 onClicked: {
                     // the target of this own move is the base of the next step, like an arrow's
-                    section.lastMove = { pan: 0, tilt: 0, at: Date.now() };
+                    section.ctl.link.lastMove = { pan: 0, tilt: 0, at: Date.now() };
                     section.ctl.link.act("gimbal.move", { pan: 0, tilt: 0 });
                 }
             }

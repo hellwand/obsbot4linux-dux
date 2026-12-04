@@ -52,6 +52,9 @@ Item {
     // Some listed device is usable, selected or not ("Hide without camera")
     readonly property bool anyUsable: Devices.anyUsable(devices)
     readonly property bool awake: usable && camState !== null && camState.asleep !== true
+    // The target of the last own gimbal move and when it went out ({pan, tilt, at}): the base of
+    // the next arrow step, and what holds back a click on the preview while the gimbal is on its way
+    property var lastMove: null
     readonly property string marker: device !== null ? Devices.marker(device) : ""
     readonly property string unsupportedHint: device !== null && device.support === "unsupported" ? Devices.unsupportedHint(device) : ""
     readonly property var wantedTopics: Describe.wantedTopics(device, liveView)

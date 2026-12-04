@@ -8,6 +8,13 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+### Added
+
+- A click on the running preview centres the picture on that point with one `gimbal.move`
+  (the camera's own centre-on-point command does not work on firmware 6.2.8.1, obsbot4linux#83).
+  The angle follows the field of view from the firmware (77.5° x 48.8° at zoom 1, scaled with the
+  zoom) and flips with mirror; the preview's hover hint says so (#197).
+
 ## [1.2.0] - 2026-12-04
 
 Pairs with obsbot4linux 1.3.0: the firmware-update state of a leased camera needs it (verified live:

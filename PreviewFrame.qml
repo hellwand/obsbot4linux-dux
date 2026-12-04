@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Widgets
 import qs.Common
 import qs.DCommon.Widgets
+import "lib/gimbal.mjs" as Gimbal
 import "lib/values.mjs" as Values
 
 // The preview picture with its overlay: live video while the preview runs, otherwise a hint with
@@ -13,7 +14,8 @@ import "lib/values.mjs" as Values
 // ctl is what the frame needs from the camera: link, available, live, problem, previewReady,
 // videoNode, previewOn (read/write), previewRunning (a preview of ours runs on any surface),
 // showTargetBox, interactionActive, refresh().
-// interactive: false ignores hover and button (desktop edit mode).
+// interactive: false ignores hover, button and click (desktop edit mode). A click on the running
+// picture centres the gimbal on that point (lib/gimbal.mjs clickTarget).
 ClippingRectangle {
     id: frame
 
@@ -47,8 +49,12 @@ ClippingRectangle {
     readonly property bool waking: ctl.previewOn && ctl.available && !videoMissing && !videoFailed && !ctl.live
     readonly property bool previewShown: ctl.previewOn && ctl.live && !videoMissing && !videoFailed && !waking
     readonly property bool overlayShown: !previewShown || (interactive && frameHover.hovered)
+    // A click on the picture moves the gimbal: only while the picture runs, the camera is awake,
+    // not held for a firmware update, and gimbal.move is usable
+    readonly property var moveSpec: Gimbal.moveSpec(ctl.link.device)
+    readonly property bool clickable: interactive && previewShown && moveSpec !== null && ctl.link.leasedBy === "" && ctl.link.blocked("gimbal.move") === null
     readonly property var hint: previewShown
-        ? { icon: "visibility", title: "Preview is on", body: "No other app can use the camera while it's on. Stop it before a call.", button: "Stop preview", buttonIcon: "stop" }
+        ? { icon: "visibility", title: "Preview is on", body: (clickable ? "Click the picture to centre it on that point. " : "") + "No other app can use the camera while it's on. Stop it before a call.", button: "Stop preview", buttonIcon: "stop" }
         : ctl.problem !== null
         ? { icon: "usb_off", title: ctl.problem.title, body: ctl.problem.body, button: "Retry", buttonIcon: "refresh" }
         : ctl.link.device !== null && ctl.link.device.support === "unsupported"
@@ -72,6 +78,21 @@ ClippingRectangle {
         : otherAppStreams
             ? { icon: "visibility_off", title: "Preview is off", body: "Another app seems to be using the camera. The preview may stay black until it lets go.", button: "Start preview", buttonIcon: "play_arrow" }
             : { icon: "visibility_off", title: "Preview is off", body: "Turn it on to see the picture while you adjust it. While it's on, no other app can use the camera.", button: "Start preview", buttonIcon: "play_arrow" }
+
+    // One gimbal.move that centres the picture on the clicked point (p: position in the frame).
+    // The point is measured on the displayed video, not on the letterbox around it. Nothing is
+    // sent while the last own move is on its way, or when the pose or zoom is not read.
+    function centreOn(p) {
+        if (!clickable || (button.visible && button.contains(mapToItem(button, p.x, p.y))))
+            return;
+        const w = Math.min(width, height * 16 / 9);
+        const target = Gimbal.clickTarget(moveSpec, { pan: ctl.link.value("gimbal.pan"), tilt: ctl.link.value("gimbal.tilt") }, ctl.link.lastMove, Date.now(), ctl.link.value("zoom.factor"), ctl.link.camState?.image?.mirror === true, (p.x - (width - w) / 2) / w, (p.y - (height - w * 9 / 16) / 2) / (w * 9 / 16));
+        if (target === null)
+            return;
+        ctl.link.lastMove = { pan: target.pan, tilt: target.tilt, at: Date.now() };
+        const request = Gimbal.moveRequest(target);
+        ctl.link.act(request.action, request.params);
+    }
 
     function hintAction() {
         if (!interactive)
@@ -158,6 +179,11 @@ ClippingRectangle {
     HoverHandler {
         id: frameHover
         enabled: frame.interactive
+    }
+
+    TapHandler {
+        enabled: frame.clickable
+        onTapped: eventPoint => frame.centreOn(eventPoint.position)
     }
 
     // Dims the video under the hint while hovering
