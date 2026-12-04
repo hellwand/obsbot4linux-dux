@@ -19,7 +19,7 @@ Item {
 
     function chipText(device) {
         const mark = Devices.marker(device);
-        return device.name + (mark !== "" ? " · " + mark : "") + (device.available !== true ? " · unplugged" : "");
+        return device.name + (mark !== "" ? " · " + mark : "") + (device.available !== true ? (Devices.leasedBy(device) !== "" ? " · updating" : " · unplugged") : "");
     }
 
     Column {

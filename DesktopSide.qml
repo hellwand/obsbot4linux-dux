@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.DCommon.Widgets
+import "lib/devices.mjs" as Devices
 
 // Right column of the desktop widget card, as high as the picture: camera picker, status line with
 // the on-air dot, tracking mode chips and tracking speed chips. It has no background; the controls
@@ -14,7 +15,7 @@ Item {
     property var ctl
     property bool interactive: true
 
-    readonly property string title: !ctl.available ? "Offline" : ctl.live ? "Awake" : "Asleep"
+    readonly property string title: !ctl.available ? Devices.offlineText(ctl.link.device) : ctl.live ? "Awake" : "Asleep"
     readonly property string subtitle: {
         if (ctl.available)
             return ctl.live ? ctl.modeText : "Lens stowed";
@@ -22,7 +23,7 @@ Item {
             return ctl.problem.body;
         if (ctl.link.device === null)
             return ctl.link.devices.length > 0 ? "Pick a camera" : "No camera";
-        return ctl.link.device.support === "unsupported" ? "Not supported by obsbot4linux" : "Camera not connected";
+        return ctl.link.device.support === "unsupported" ? "Not supported by obsbot4linux" : Devices.unavailableLine(ctl.link.device, "Camera not connected");
     }
 
     // The choices the description lists, as the chips show them

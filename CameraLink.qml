@@ -46,6 +46,8 @@ Item {
     readonly property var camState: revision >= 0 && link !== null ? link.state() : null
     readonly property string deviceId: device !== null ? device.id : ""
     readonly property bool available: device !== null && device.available === true
+    // The client updating the camera's firmware, or "" (the camera is then not available)
+    readonly property string leasedBy: device !== null ? Devices.leasedBy(device) : ""
     readonly property bool usable: device !== null && Devices.usable(device)
     // Some listed device is usable, selected or not ("Hide without camera")
     readonly property bool anyUsable: Devices.anyUsable(devices)

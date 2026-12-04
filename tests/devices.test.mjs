@@ -3,8 +3,11 @@ import { eq, ok } from "./assert.mjs";
 import {
   anyUsable,
   DeviceStore,
+  leasedBy,
   marker,
+  offlineText,
   selection,
+  unavailableLine,
   unsupportedHint,
   usable,
 } from "../lib/devices.mjs";
@@ -13,7 +16,35 @@ import hotplug from "./fixtures/hotplug.transcript.mjs";
 
 const off = (d) => Object.assign({}, d, { available: false });
 
+// obsbot4linux 1.3.0: a camera held by the firmware updater is not available and names the client
+const leased = (by) =>
+  Object.assign({}, A, { available: false, video_node: null, leased_by: by });
+
 export const tests = {
+  // The user must be told why the camera is gone: "Offline" / "unplugged" would send them to the
+  // cable while the updater is flashing it. A camera that is merely unplugged keeps saying so.
+  "leased camera: the firmware update replaces Offline and unplugged": () => {
+    const d = leased("obsbot4linux-updater");
+    eq(usable(d), false);
+    eq(offlineText(d), "Updating");
+    eq(
+      unavailableLine(d, "Camera not connected"),
+      "Firmware update in progress (obsbot4linux-updater)",
+    );
+  },
+  "unplugged camera without a lease still says Offline": () => {
+    eq(offlineText(off(A)), "Offline");
+    eq(offlineText(null), "Offline");
+    eq(unavailableLine(off(A), "Unplugged"), "Unplugged");
+    eq(leasedBy(off(A)), "");
+  },
+  // the client name is the client's own text: no markup, no control characters, bounded length
+  "leased_by is cleaned and cut before it is shown": () => {
+    eq(leasedBy(leased("<b>upd\nater</b>")), "bupdater/b");
+    eq(leasedBy(leased("x".repeat(40))), "x".repeat(31) + "…");
+    eq(leasedBy(leased("")), "");
+    eq(leasedBy(leased(7)), "");
+  },
   "markers: none for tested, the level for the others": () => {
     eq([A, B, UNKNOWN].map(marker), ["", "untested", "unsupported"]);
     eq(marker(Object.assign({}, A, { support: "beta" })), "beta");

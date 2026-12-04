@@ -8,6 +8,19 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+### Added
+
+- A camera that obsbot4linux 1.3.0 holds for a firmware update (`leased_by`) shows the update
+  instead of "Offline" / "unplugged": "Updating" in the bar pill and the desktop title, "Firmware
+  update in progress (<client>)" where a line fits, and its own icon. Its controls stay blocked
+  as before (#198).
+
+### Changed
+
+- The test fixtures are synced to obsbot4linux 1.3.0 (white balance temperature no longer
+  `live: auto`; speed and time leaves on the gimbal), and CI builds the daemon for the end-to-end
+  test from v1.3.0-rc.1.
+
 ## [1.1.0] - 2026-12-03
 
 Pairs with obsbot4linux 1.1.0: the "–" for unread values and the focus controls need it

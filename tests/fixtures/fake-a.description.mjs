@@ -688,7 +688,6 @@ export default {
     }
    ],
    "default": 5000,
-   "live": "auto",
    "settle_ms": 3000
   },
   "led.blink": {
@@ -1308,6 +1307,19 @@ export default {
      "unit": "deg",
      "precision": 0.1,
      "optional": true
+    },
+    "time": {
+     "type": "number",
+     "label": "Time",
+     "readonly": false,
+     "nullable": false,
+     "readback": true,
+     "no_effect": false,
+     "min": 0.5,
+     "max": 10,
+     "step": 0.1,
+     "unit": "s",
+     "optional": true
     }
    },
    "asleep": "unknown"
@@ -1469,6 +1481,19 @@ export default {
      "min": 0,
      "max": 2,
      "step": 1
+    },
+    "speed": {
+     "type": "number",
+     "label": "Speed",
+     "readonly": false,
+     "nullable": false,
+     "readback": true,
+     "no_effect": false,
+     "min": 10,
+     "max": 50,
+     "unit": "deg/s",
+     "precision": 0.1,
+     "optional": true
     }
    },
    "asleep": "unknown"

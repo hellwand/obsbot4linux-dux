@@ -182,10 +182,9 @@ export const tests = {
           needs: [{ path: "exposure.mode", equals: "manual" }],
         },
       );
-      eq(
-        blocked(B, stateOf(B, { pending: { asleep: true } }), "zoom.factor"),
-        { reason: "asleep" },
-      );
+      eq(blocked(B, stateOf(B, { pending: { asleep: true } }), "zoom.factor"), {
+        reason: "asleep",
+      });
     },
   // 5.7: asleep: ignored is refused by the daemon; the control is off while asleep
   "asleep blocks only what the description marks ignored": () => {
@@ -225,7 +224,7 @@ export const tests = {
   // 10.3 D: live topics only while the popout is open
   "live topics: none while closed, only the shown and named ones while open":
     () => {
-      eq(topics(A), ["auto", "pose", "target"]);
+      eq(topics(A), ["pose", "target"]);
       eq(topics(B), ["auto"]);
       eq(
         wantedTopics(A, { open: false, pose: true, target: true, auto: true }),
@@ -233,7 +232,7 @@ export const tests = {
       );
       eq(
         wantedTopics(A, { open: true, pose: true, target: false, auto: true }),
-        ["auto", "pose"],
+        ["pose"],
       );
       eq(
         wantedTopics(B, { open: true, pose: true, target: true, auto: true }),

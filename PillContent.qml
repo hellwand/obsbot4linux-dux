@@ -23,8 +23,8 @@ Item {
         spacing: Theme.spacingXS
 
         DIcon {
-            // unplugged/unreachable gets its own icon, so it is not mistaken for asleep (videocam_off)
-            name: !pill.ctl.available ? "usb_off" : pill.ctl.live ? "videocam" : "videocam_off"
+            // unplugged/unreachable gets its own icon, so it is not mistaken for asleep (videocam_off); a camera in a firmware update has another, so it is not mistaken for unplugged
+            name: !pill.ctl.available ? (pill.ctl.link.leasedBy !== "" ? "system_update" : "usb_off") : pill.ctl.live ? "videocam" : "videocam_off"
             color: pill.ctl.live ? Theme.primary : Theme.surfaceVariantText
             // dimmed while the camera is unplugged or unreachable
             opacity: pill.ctl.available ? 1 : 0.38
@@ -46,7 +46,7 @@ Item {
         // (also not while the text is empty). The hidden texts share the visible one's font.
         Item {
             visible: pill.slotShown
-            width: Math.ceil(Math.max(m1.implicitWidth, m2.implicitWidth, m3.implicitWidth, m4.implicitWidth, m5.implicitWidth, m6.implicitWidth))
+            width: Math.ceil(Math.max(m1.implicitWidth, m2.implicitWidth, m3.implicitWidth, m4.implicitWidth, m5.implicitWidth, m6.implicitWidth, m7.implicitWidth))
             height: label.implicitHeight
             anchors.verticalCenter: parent.verticalCenter
 
@@ -75,6 +75,13 @@ Item {
                 id: m4
                 visible: false
                 text: "Offline"
+                font.pixelSize: pill.ctl.textSize
+            }
+
+            StyledText {
+                id: m7
+                visible: false
+                text: "Updating"
                 font.pixelSize: pill.ctl.textSize
             }
 
