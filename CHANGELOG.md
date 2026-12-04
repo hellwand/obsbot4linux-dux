@@ -8,6 +8,11 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+Pairs with obsbot4linux 1.3.0: the firmware-update state of a leased camera needs it (verified live:
+the bar pill showed "Updating" with the update icon during a real firmware flash).
+
 ### Added
 
 - A camera that obsbot4linux 1.3.0 holds for a firmware update (`leased_by`) shows the update
