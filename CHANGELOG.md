@@ -19,7 +19,7 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 - The test fixtures are synced to obsbot4linux 1.3.0 (white balance temperature no longer
   `live: auto`; speed and time leaves on the gimbal), and CI builds the daemon for the end-to-end
-  test from v1.3.0-rc.1.
+  test from v1.3.0.
 
 ## [1.1.0] - 2026-12-03
 
