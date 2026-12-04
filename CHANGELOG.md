@@ -8,14 +8,20 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+Works with obsbot4linux 1.3.0 (no new daemon feature needed). Verified live: a click near the
+right edge and near the top or bottom edge of the popout preview put the point in the centre.
+
 ### Added
 
 - A click on the running preview centres the picture on that point with one `gimbal.move`
   (the camera's own centre-on-point command does not work on firmware 6.2.8.1, obsbot4linux#83).
   The angle follows the measured field of view (64.2° x 40.1° at zoom 1, scaled with the zoom;
-  checked on the camera, also with invert on) and flips with mirror; the preview's hover hint says so (#197). Clicks work only while the
-  pose is live (not on the desktop preview, which does not subscribe it) and the field of view is
-  Wide; Medium and Narrow crop the picture and need a live measurement first.
+  checked on the camera, also with invert on) and flips with mirror; the preview's hover hint
+  says so (#197). Clicks work only while the pose is live (not on the desktop preview, which does
+  not subscribe it) and the field of view is Wide; Medium and Narrow crop the picture and need a
+  live measurement first.
 
 ## [1.2.0] - 2026-12-04
 
