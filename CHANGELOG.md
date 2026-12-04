@@ -12,8 +12,8 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 - A click on the running preview centres the picture on that point with one `gimbal.move`
   (the camera's own centre-on-point command does not work on firmware 6.2.8.1, obsbot4linux#83).
-  The angle follows the field of view from the firmware (77.5° x 48.8° at zoom 1, scaled with the
-  zoom) and flips with mirror; the preview's hover hint says so (#197). Clicks work only while the
+  The angle follows the measured field of view (64.2° x 40.1° at zoom 1, scaled with the zoom;
+  checked on the camera, also with invert on) and flips with mirror; the preview's hover hint says so (#197). Clicks work only while the
   pose is live (not on the desktop preview, which does not subscribe it) and the field of view is
   Wide; Medium and Narrow crop the picture and need a live measurement first.
 
