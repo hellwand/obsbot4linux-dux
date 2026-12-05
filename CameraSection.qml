@@ -17,7 +17,8 @@ SectionCard {
     readonly property string currentName: typeof ctl.link.value("usb.name") === "string" ? ctl.link.value("usb.name") : ""
     readonly property string factoryName: UsbName.factoryName(ctl.link.device) ?? ""
     readonly property var nameProblem: UsbName.problem(ctl.link.device, nameField.text)
-    readonly property bool nameBlocked: ctl.link.blocked("usb.name") !== null
+    // the camera is gone for 1-2 s only after the request: a second rename must not go out meanwhile
+    readonly property bool nameBlocked: ctl.link.blocked("usb.name") !== null || ctl.link.restarting
 
     function askName(name) {
         if (UsbName.problem(ctl.link.device, name) !== null || name === currentName)

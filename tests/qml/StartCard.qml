@@ -181,6 +181,15 @@ Item {
         const contrast = control(card, p + "image.contrast");
         check("all twelve rows are there", Start.START_SETTINGS.every(r => control(card, r.path) !== null));
         check("nothing set: the summary says so", card.summary.indexOf("Nothing set") === 0, card.summary);
+        // the camera has not reported the start leaves yet: no claim about them
+        const read = test.state;
+        test.state = Object.assign({}, read, {
+            unread: Start.START_SETTINGS.map(r => r.path)
+        });
+        link.revision += 1;
+        check("all unread: the summary says nothing", card.summary === "", card.summary);
+        test.state = read;
+        link.revision += 1;
 
         // "Not set" is the highlighted chip of an unset leaf
         check("unset profile shows Not set", profile.options[profile.currentIndex] === "Not set", profile.currentIndex);

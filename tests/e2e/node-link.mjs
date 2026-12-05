@@ -58,6 +58,13 @@ export class NodeLink {
         this.timers.push(
           setTimeout(() => this.run(this.link.retry()), e.retryIn),
         );
+      } else if (e.restartTimeoutIn !== undefined) {
+        clearTimeout(this.restartTimer);
+        this.restartTimer = setTimeout(
+          () => this.run(this.link.restartTimeout()),
+          e.restartTimeoutIn,
+        );
+        this.timers.push(this.restartTimer);
       } else if (e.failed) {
         this.failures.push(e.failed);
       }

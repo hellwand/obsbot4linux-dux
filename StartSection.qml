@@ -16,6 +16,8 @@ SectionCard {
     readonly property var rows: Start.START_SETTINGS.filter(r => ctl.link.has(r.path))
     readonly property var setParts: ctl.link.revision >= 0 && ctl.link.link !== null ? Start.summary(ctl.link.device, ctl.link.camState, ctl.link.link.own, p => ctl.labels(p)) : []
 
+    readonly property bool allUnread: rows.every(r => ctl.link.status(r.path) === "unread")
+
     function reason(path) {
         return Start.reasonText(ctl.link.device, ctl.link.startGate(path), p => ctl.labels(p));
     }
@@ -27,8 +29,9 @@ SectionCard {
     collapsible: true
     expanded: false
     visible: ctl.cardEnabled("Start") && rows.length > 0
-    summary: setParts.length > 0 ? setParts.join(" · ") : "Nothing set: the camera keeps its own values at power-on"
-    // stored in the camera; it takes them while asleep too
+    // "" while the camera has not reported the start leaves yet: "Nothing set" would be a guess
+    summary: setParts.length > 0 ? setParts.join(" · ") : allUnread ? "" : "Nothing set: the camera keeps its own values at power-on"
+    // stored in the camera (reading them while asleep is not verified: the camera's asleep state is "unknown")
     enabled: ctl.available || arranging
     opacity: ctl.available || arranging ? 1 : 0.38
 

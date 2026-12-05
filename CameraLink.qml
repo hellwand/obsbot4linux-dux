@@ -168,6 +168,9 @@ Item {
             } else if (e.helloTimeoutIn !== undefined) {
                 helloTimer.interval = e.helloTimeoutIn;
                 helloTimer.restart();
+            } else if (e.restartTimeoutIn !== undefined) {
+                restartTimer.interval = e.restartTimeoutIn;
+                restartTimer.restart();
             } else if (e.changed) {
                 root.revision += 1;
             } else if (e.failed) {
@@ -201,6 +204,11 @@ Item {
     Timer {
         id: retryTimer
         onTriggered: root.run(root.link.retry())
+    }
+
+    Timer {
+        id: restartTimer
+        onTriggered: root.run(root.link.restartTimeout())
     }
 
     Timer {

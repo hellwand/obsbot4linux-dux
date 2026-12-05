@@ -156,6 +156,7 @@ Item {
         link.restarting = true;
         link.revision += 1;
         check("restarting shows", shownText("is restarting with its new name"));
+        check("restarting: Rename is blocked until the camera is gone", !button("Rename").enabled);
         link.restarting = false;
 
         // back with the new name: the field shows it, the factory name can be restored, also
@@ -169,6 +170,11 @@ Item {
         link.revision += 1;
         check("the field follows the new name", field().text === "Desk Cam (left)", field().text);
         check("factory name offered", button("Factory name").enabled);
+        link.restarting = true;
+        link.revision += 1;
+        check("restarting: Factory name is blocked", !button("Factory name").enabled);
+        link.restarting = false;
+        link.revision += 1;
         button("Factory name").click();
         sentNow("factory name: the first click sends nothing", []);
         button("Rename and restart").click();

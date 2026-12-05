@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { eq, ok } from "./assert.mjs";
-import { Link } from "../lib/link.mjs";
+import { Link, RESTART_TIMEOUT } from "../lib/link.mjs";
 import { moveRequest, moveSpec, stepTarget } from "../lib/gimbal.mjs";
 import { A, B, HELLO, STATES, UNKNOWN } from "./fixtures/fakes.mjs";
 
@@ -158,6 +158,48 @@ export const tests = {
     eq(link.restarting(A.id), false);
     // gone again later: an unplug, not the restart
     link.line(JSON.stringify({ event: "devices", devices: [gone, B] }));
+    eq(link.restarting(A.id), false);
+  },
+  // the camera is back after about 18 s; a device that never goes away (the restart did not
+  // happen, or the list never showed it) must not stay "Restarting" for good
+  "the restart mark ends by itself after the timeout": () => {
+    const link = linked();
+    link.pick(A.id);
+    const out = link.set("usb.name", "Desk Cam");
+    eq(
+      out.filter((e) => "restartTimeoutIn" in e),
+      [{ restartTimeoutIn: RESTART_TIMEOUT }],
+    );
+    eq(RESTART_TIMEOUT, 60000);
+    link.line('{"id":2,"ok":{"rev":2}}');
+    ok(link.restarting(A.id), "still restarting, never seen gone");
+    eq(link.restartTimeout(), [{ changed: true }]);
+    eq(link.restarting(A.id), false);
+    eq(link.restartTimeout(), []);
+  },
+  // factory_reset has warning restart too (describe.test.mjs): the camera restarts after it
+  "an action with warning restart marks the device as restarting": () => {
+    const link = linked([A, B]);
+    link.pick(A.id);
+    const out = link.act("factory_reset");
+    eq(writes(out), [{ id: 2, device: A.id, do: "factory_reset" }]);
+    ok(link.restarting(A.id), "restarting from the request on");
+    eq(
+      out.filter((e) => "restartTimeoutIn" in e),
+      [{ restartTimeoutIn: RESTART_TIMEOUT }],
+    );
+    const gone = Object.assign({}, A, { available: false });
+    link.line(JSON.stringify({ event: "devices", devices: [gone, B] }));
+    link.line(JSON.stringify({ event: "devices", devices: [A, B] }));
+    eq(link.restarting(A.id), false);
+  },
+  "an action without a restart warning and a refused one are no restart": () => {
+    const link = linked();
+    link.pick(A.id);
+    link.act("wake");
+    eq(link.restarting(A.id), false);
+    link.act("factory_reset");
+    link.line('{"id":3,"error":{"code":"busy","message":"no"}}');
     eq(link.restarting(A.id), false);
   },
   "a refused restart set is no restart": () => {
