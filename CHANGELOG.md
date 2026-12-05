@@ -8,6 +8,8 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
 Needs obsbot4linux 1.5.0 (the release, not a release candidate) for the start settings and the
 camera name (with an older daemon the card and the name field stay hidden).
 
@@ -15,10 +17,11 @@ camera name (with an older daemon the card and the name field stay hidden).
 
 - A "Start settings" card (Picture tab, closed by default): the picture the camera applies each
   time it is powered on (`power_on.settings.*`): tracking profile, focus and focus region,
-  exposure, metering and backlight compensation, white balance and colour temperature, contrast,
-  saturation, sharpness and hue. Each shows "Not set" while the camera stores none and offers it
-  where the description allows a null write (`writable_null`); values the daemon refuses (manual
-  focus and exposure, automatic white balance, which it only reads) show but cannot be picked. A
+  exposure, metering and backlight compensation, contrast, saturation, sharpness and hue, and the
+  stored white balance and colour temperature (read-only: obsbot4linux 1.5.0 only lets it be
+  cleared, so the row offers only "Not set"). Each shows "Not set" while the camera stores none
+  and offers it where the description allows a null write (`writable_null`); values the daemon refuses (manual
+  focus and exposure, which it only reads) show but cannot be picked. A
   setting that needs another one (`requires`) sets that one first in the same request while it is
   not set, and is greyed out with the reason while it holds another value. Its switch in the
   settings is `cardStart` (#205).
@@ -30,10 +33,6 @@ camera name (with an older daemon the card and the name field stay hidden).
 
 ### Changed
 
-- The start white balance can only be cleared: obsbot4linux 1.5.0 reads it but takes only "Not
-  set" (null) as a write, and the temperature is read-only. The row says "read-only, can only be
-  cleared", offers only "Not set" and never sends Fixed or a temperature; the temperature slider
-  is greyed out as read-only (#205).
 - A set that names a leaf with `warning: restart` together with another leaf is no longer sent
   (obsbot4linux 1.5.0 refuses it); the widget reports it instead (#205).
 - The test fixtures and the e2e daemon are synced to obsbot4linux 1.5.0 (#205).
