@@ -287,6 +287,25 @@ test("fake-a: a start setting with its unset requirement in one set, then cleare
   }
 });
 
+// obsbot4linux 1.5.0: the start white balance is read-only with writable_null; the widget builds
+// only the clear, and the daemon takes it
+test("fake-a: the start white balance is only cleared, never set", async () => {
+  const n = await connected();
+  try {
+    n.run(n.link.pick(A));
+    const wb = "power_on.settings.image.white_balance.auto";
+    const args = [n.link.device(), n.link.state(), n.link.own, wb];
+    assert.equal(startPatch(...args, false), null);
+    assert.equal(startPatch(...args, true), null);
+    n.run(n.link.setPatch(startPatch(...args, null)));
+    await n.until(() => n.link.own.size === 0, 5000, "the reply");
+    assert.deepEqual(n.failures, []);
+    assert.equal(n.link.shown(wb), null);
+  } finally {
+    n.stop();
+  }
+});
+
 // usb.name restarts the camera (the fake is gone for 1 s): one set with the leaf alone, the
 // device shows as restarting while it is gone and not after it is back
 test("fake-a: a new USB name restarts the camera and it comes back", async () => {

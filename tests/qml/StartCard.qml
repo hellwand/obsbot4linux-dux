@@ -258,16 +258,30 @@ Item {
             }
         ]);
 
-        // white balance: only Fixed can be stored; the temperature sets it when unset
+        // white balance (1.5.0): read-only, only "Not set" can be picked, false is never sent;
+        // the temperature is read-only outright
+        check("white balance says it is read-only", wb.enabled && wb.label.indexOf("read-only") >= 0, wb.label);
+        check("temperature is blocked as read-only", !temp.enabled && temp.slider.label.indexOf("read-only") >= 0, temp.slider.label);
         clickChip(wb, "Auto");
         sentNow("automatic white balance is never written", []);
+        clickChip(wb, "Fixed");
+        sentNow("fixed white balance is never written", []);
         temp.slider.released(18);
-        sentNow("temperature from unset white balance: Fixed first", [
+        sentNow("the temperature is never written", []);
+        change(s => {
+            s.image.white_balance.auto = false;
+            s.image.white_balance.temperature = 3800;
+        });
+        clickChip(wb, "Not set");
+        sentNow("Not set clears the white balance with one null", [
             {
-                [p + "image.white_balance.auto"]: false,
-                [p + "image.white_balance.temperature"]: 3800
+                [p + "image.white_balance.auto"]: null
             }
         ]);
+        change(s => {
+            s.image.white_balance.auto = null;
+            s.image.white_balance.temperature = null;
+        });
 
         // the summary lists what is set
         change(s => {

@@ -937,24 +937,20 @@ export default {
   "power_on.settings.image.white_balance.auto": {
    "type": "bool",
    "label": "Automatic white balance at power-on",
-   "readonly": false,
+   "readonly": true,
    "nullable": true,
    "writable_null": true,
    "readback": true,
    "asleep": "unknown",
    "no_effect": false,
-   "writable": [
-    "false"
-   ],
    "settle_ms": 3000
   },
   "power_on.settings.image.white_balance.temperature": {
    "type": "number",
    "label": "White balance temperature at power-on",
-   "readonly": false,
+   "readonly": true,
    "nullable": true,
    "readback": true,
-   "asleep": "unknown",
    "no_effect": false,
    "min": 2000,
    "max": 10000,
@@ -966,8 +962,7 @@ export default {
      "path": "power_on.settings.image.white_balance.auto",
      "equals": false
     }
-   ],
-   "settle_ms": 3000
+   ]
   },
   "power_on.settings.tracking.profile": {
    "type": "enum",

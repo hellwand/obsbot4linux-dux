@@ -8,8 +8,8 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
-Needs obsbot4linux 1.5.0 for the start settings and the camera name (with an older daemon the
-card and the name field stay hidden).
+Needs obsbot4linux 1.5.0 (the release, not a release candidate) for the start settings and the
+camera name (with an older daemon the card and the name field stay hidden).
 
 ### Added
 
@@ -30,9 +30,13 @@ card and the name field stay hidden).
 
 ### Changed
 
+- The start white balance can only be cleared: obsbot4linux 1.5.0 reads it but takes only "Not
+  set" (null) as a write, and the temperature is read-only. The row says "read-only, can only be
+  cleared", offers only "Not set" and never sends Fixed or a temperature; the temperature slider
+  is greyed out as read-only (#205).
 - A set that names a leaf with `warning: restart` together with another leaf is no longer sent
   (obsbot4linux 1.5.0 refuses it); the widget reports it instead (#205).
-- The test fixtures and the e2e daemon are synced to obsbot4linux 1.5.0-rc.1 (#205).
+- The test fixtures and the e2e daemon are synced to obsbot4linux 1.5.0 (#205).
 
 ## [1.3.0] - 2026-12-04
 

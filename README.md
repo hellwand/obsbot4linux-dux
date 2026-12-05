@@ -86,8 +86,10 @@ goes to its default tab, ordered by its place in the old column.
   balance and colour temperature, contrast, saturation, sharpness, hue). Each one is "Not set"
   (the camera keeps its own value) until it is set here, and can be set back to "Not set" where
   obsbot4linux allows it. Metering and compensation need Auto exposure, the focus region continuous
-  focus, the temperature a fixed white balance: setting one of them while the other is not set
-  sets both in one request; while that one holds another value it is greyed out with the reason
+  focus: setting one of them while the other is not set sets both in one request; while that one
+  holds another value it is greyed out with the reason. The white balance and its colour
+  temperature are read-only: the white balance can only be cleared ("Not set"). Needs
+  obsbot4linux 1.5.0 or newer
 - sleep: auto-sleep (a switch and its time) and the picture while asleep; tracking mode at power-on, stored in the camera (the camera applies it when it is powered on, not when it wakes from sleep); the camera ignores a stored wake-up zoom, so it is shown only in the Camera card
 - image adjustments: brightness, contrast, saturation, sharpness, backlight
   compensation, reset to defaults (the camera's own defaults of these sliders, in one request)

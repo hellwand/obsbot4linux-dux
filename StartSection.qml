@@ -6,7 +6,7 @@ import "lib/start.mjs" as Start
 // The start picture settings (power_on.settings.*, obsbot4linux 1.5.0): what the camera applies
 // each time it is powered on (not when it wakes). Every row offers "Not set" where the
 // description allows it; a row that needs another one (metering and compensation need Auto
-// exposure, the focus region continuous focus, the temperature a fixed white balance) sets that
+// exposure, the focus region continuous focus) sets that
 // one with it while it is not set, and is blocked with the reason while it holds another value.
 SectionCard {
     id: section
@@ -69,7 +69,7 @@ SectionCard {
     StyledText {
         width: parent.width
         wrapMode: Text.WordWrap
-        text: "Applied each time the camera is powered on, not when it wakes. Not set: the camera keeps the value it has. Metering, compensation, focus region and temperature are cleared with the setting they need."
+        text: "Applied each time the camera is powered on, not when it wakes. Not set: the camera keeps the value it has. Metering, compensation and focus region are cleared with the setting they need. The white balance can only be cleared."
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.fontSizeSmall
     }

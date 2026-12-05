@@ -100,11 +100,11 @@ export const tests = {
           { value: "global", label: "Global", selectable: true },
         ],
       );
-      // a bool with `writable: ["false"]`: only the fixed white balance can be stored
+      // a read-only bool with writable_null (1.5.0): the white balance can only be cleared
       eq(choices(lite, P + "image.white_balance.auto", {}), [
         { value: null, label: NOT_SET, selectable: true },
         { value: true, label: "Auto", selectable: false },
-        { value: false, label: "Fixed", selectable: true },
+        { value: false, label: "Fixed", selectable: false },
       ]);
       eq(choices(lite, P + "image.contrast", {}), []);
     },
@@ -133,18 +133,46 @@ export const tests = {
         [P + "exposure.compensation"]: 12,
       });
       eq(addsText(lite, g, labelsFor), "also sets Exposure Auto");
-      eq(
-        patch(lite, state, null, P + "image.white_balance.temperature", 3800),
-        {
-          [P + "image.white_balance.auto"]: false,
-          [P + "image.white_balance.temperature"]: 3800,
-        },
-      );
       eq(patch(lite, state, null, P + "focus.region", "global"), {
         [P + "focus.mode"]: "continuous",
         [P + "focus.region"]: "global",
       });
     },
+
+  // Since 1.5.0 the start white balance is read-only with writable_null: the daemon takes only
+  // null, so a set of false (or true) would be refused; the temperature is read-only outright
+  "a read-only leaf with writable_null is only ever cleared": () => {
+    const wb = P + "image.white_balance.auto";
+    const temp = P + "image.white_balance.temperature";
+    const state = withSettings((s) => {
+      s.image.white_balance.auto = false;
+      s.image.white_balance.temperature = 3800;
+    });
+    eq(accepts(lite, wb, null), true);
+    eq(accepts(lite, wb, false), false);
+    eq(accepts(lite, wb, true), false);
+    eq(patch(lite, state, null, wb, false), null);
+    eq(patch(lite, state, null, wb, true), null);
+    eq(patch(lite, state, null, wb, null), { [wb]: null });
+    // not blocked, and the row says why it offers only Not set
+    const g = gate(lite, state, null, wb);
+    eq(g, { block: null, adds: [], clearOnly: true });
+    eq(reasonText(lite, g, labelsFor), "read-only, can only be cleared");
+    // the temperature: read-only, no null write, nothing can be sent
+    eq(gate(lite, state, null, temp).block, { reason: "readonly" });
+    eq(reasonText(lite, gate(lite, state, null, temp), labelsFor), "read-only");
+    eq(patch(lite, state, null, temp, 3000), null);
+    eq(patch(lite, state, null, temp, null), null);
+    // a camera that is not there blocks the clear as well
+    const off = Object.assign({}, lite, { available: false });
+    eq(gate(off, state, null, wb).block, { reason: "unavailable" });
+    // a read-only leaf without writable_null is not clearable
+    eq(accepts(lite, P + "image.contrast", null), true);
+    eq(
+      accepts({ settings: { x: { type: "bool", readonly: true } } }, "x", null),
+      false,
+    );
+  },
 
   "a dependent leaf whose requirement holds is set alone": () => {
     const state = withSettings((s) => {
@@ -173,15 +201,6 @@ export const tests = {
       });
       eq(reasonText(lite, g, labelsFor), "needs Exposure Auto");
       eq(patch(lite, state, null, P + "exposure.compensation", 12), null);
-      const wb = gate(
-        lite,
-        withSettings((s) => {
-          s.image.white_balance.auto = true;
-        }),
-        null,
-        P + "image.white_balance.temperature",
-      );
-      eq(reasonText(lite, wb, labelsFor), "needs White balance Fixed");
     },
 
   // A requirement never read is not known to be unset: the widget does not guess
@@ -218,6 +237,9 @@ export const tests = {
       // a value outside writable is never sent
       eq(patch(lite, state, null, P + "exposure.mode", "manual"), null);
       eq(patch(lite, state, null, P + "image.white_balance.auto", true), null);
+      eq(patch(lite, state, null, P + "image.white_balance.auto", null), {
+        [P + "image.white_balance.auto"]: null,
+      });
     },
 
   "an unavailable camera blocks every start control": () => {
