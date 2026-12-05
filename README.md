@@ -26,7 +26,7 @@ widget shows how to report it (`obsbot4linux devices --report`).
 
 The popout is 920 px wide (at most 90 % of the screen width and at least 720 px; the left column takes 55 %, so the preview is larger). The left column is always there: Preview and Framing, so you can
 watch the picture while changing settings. The right column is a tab bar with three tabs:
-Tracking (Tracking, Zone, Presets), Picture (Picture, Image) and Device (Camera, Sleep, Audio,
+Tracking (Tracking, Zone, Presets), Picture (Picture, Image, Start settings) and Device (Camera, Sleep, Audio,
 Gestures, Factory reset). The tab area is as high as the tallest tab, so the popout does
 not jump when switching; the last selected tab is remembered (`lastTab`). Collapsible
 cards start closed, one open per tab, and a closed card lists its settings under the title.
@@ -77,6 +77,17 @@ goes to its default tab, ordered by its place in the old column.
   not report them); focus mode and focus position when the camera's focus has an effect (the
   position needs Manual)
 - camera: field of view, status LED brightness and LED blink (the camera cannot report it, the switch shows "not known" until it is set here), mirror, invert; read-only firmware, anti-flicker, frame rate, digital zoom
+- camera name (obsbot4linux 1.5.0): the name video apps and Linux show for the camera, with
+  "Rename" and "Factory name"; only names obsbot4linux takes can be sent (1 to 31 letters, digits,
+  spaces and `._()-`, no space at either end). Every rename restarts the camera: it is confirmed
+  in place first, and the header shows "Restarting" until the camera is back (about 20 s)
+- start settings (obsbot4linux 1.5.0): the picture the camera applies each time it is powered on
+  (tracking profile, focus and focus region, exposure, metering and backlight compensation, white
+  balance and colour temperature, contrast, saturation, sharpness, hue). Each one is "Not set"
+  (the camera keeps its own value) until it is set here, and can be set back to "Not set" where
+  obsbot4linux allows it. Metering and compensation need Auto exposure, the focus region continuous
+  focus, the temperature a fixed white balance: setting one of them while the other is not set
+  sets both in one request; while that one holds another value it is greyed out with the reason
 - sleep: auto-sleep (a switch and its time) and the picture while asleep; tracking mode at power-on, stored in the camera (the camera applies it when it is powered on, not when it wakes from sleep); the camera ignores a stored wake-up zoom, so it is shown only in the Camera card
 - image adjustments: brightness, contrast, saturation, sharpness, backlight
   compensation, reset to defaults (the camera's own defaults of these sliders, in one request)
@@ -111,11 +122,11 @@ Settings page: switches for "Mouse wheel zooms" and "Middle click toggles tracki
 (both on by default).
 Right click is always sleep/wake. Further switches, all applied at once:
 
-| Setting                                                                                                                                                                                                          | Key                                                                                                                                                                      | Default |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| Hide the bar icon without a camera: follows the daemon's device list, no polling; the icon returns when the camera is plugged in again (off: the icon stays, dimmed)                                             | `hideWithoutCamera`                                                                                                                                                      | off     |
-| Status text in the bar: Static / Tracking (or the name of another tracking mode) / Asleep / Offline (no camera, dimmed) / Pick camera / Unsupported next to the icon in a fixed-width slot, horizontal bars only | `statusTextInBar`                                                                                                                                                        | off     |
-| Popout cards: Preview, Framing, Camera, Sleep, Tracking, Zone, Presets, Picture, Image, Audio, Gestures, Factory reset                                                                                           | `cardPreview`, `cardFraming`, `cardCamera`, `cardSleep`, `cardTracking`, `cardZone`, `cardPresets`, `cardPicture`, `cardImage`, `cardAudio`, `cardGestures`, `cardReset` | on      |
+| Setting                                                                                                                                                                                                          | Key                                                                                                                                                                                   | Default |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Hide the bar icon without a camera: follows the daemon's device list, no polling; the icon returns when the camera is plugged in again (off: the icon stays, dimmed)                                             | `hideWithoutCamera`                                                                                                                                                                   | off     |
+| Status text in the bar: Static / Tracking (or the name of another tracking mode) / Asleep / Offline (no camera, dimmed) / Pick camera / Unsupported next to the icon in a fixed-width slot, horizontal bars only | `statusTextInBar`                                                                                                                                                                     | off     |
+| Popout cards: Preview, Framing, Camera, Sleep, Tracking, Zone, Presets, Picture, Image, Start settings, Audio, Gestures, Factory reset                                                                           | `cardPreview`, `cardFraming`, `cardCamera`, `cardSleep`, `cardTracking`, `cardZone`, `cardPresets`, `cardPicture`, `cardImage`, `cardStart`, `cardAudio`, `cardGestures`, `cardReset` | on      |
 
 The card switches affect the popout only (not the bar icon actions or the Control
 Center tile). A card the connected camera does not support stays hidden whatever its

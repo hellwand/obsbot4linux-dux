@@ -119,6 +119,56 @@ export const tests = {
     ok(link.ready, "ready again");
     eq(link.device().id, B.id);
   },
+  // 4.2 `warning: restart`: the daemon refuses a set that names a restart leaf with another
+  // leaf, because that leaf would reach a camera that is restarting
+  "a restart leaf is set alone; a patch that mixes it with another leaf is not sent":
+    () => {
+      const link = linked();
+      link.pick(A.id);
+      const out = link.setPatch({
+        "usb.name": "Desk Cam",
+        "led.brightness": 2,
+      });
+      eq(writes(out), []);
+      ok(
+        out.some((e) => e.failed && e.failed.code === "invalid"),
+        "reported as refused",
+      );
+      eq(link.own.size, 0);
+      eq(link.restarting(A.id), false);
+      eq(writes(link.set("usb.name", "Desk Cam")), [
+        { id: 2, device: A.id, set: { "usb.name": "Desk Cam" } },
+      ]);
+    },
+  // The camera is gone for about 20 s after a new name: the widget shows it as restarting until
+  // the daemon lists it available again, and as plain unavailable after that
+  "after a restart set the device is restarting until it is back": () => {
+    const link = linked([A, B]);
+    link.pick(A.id);
+    link.set("usb.name", "Desk Cam");
+    ok(link.restarting(A.id), "restarting from the request on");
+    eq(link.restarting(B.id), false);
+    link.line('{"id":2,"ok":{"rev":2}}');
+    ok(link.restarting(A.id), "still restarting after the reply");
+    const gone = Object.assign({}, A, { available: false });
+    link.line(JSON.stringify({ event: "devices", devices: [gone, B] }));
+    ok(link.restarting(A.id), "restarting while gone");
+    eq(link.device().id, A.id);
+    link.line(JSON.stringify({ event: "devices", devices: [A, B] }));
+    eq(link.restarting(A.id), false);
+    // gone again later: an unplug, not the restart
+    link.line(JSON.stringify({ event: "devices", devices: [gone, B] }));
+    eq(link.restarting(A.id), false);
+  },
+  "a refused restart set is no restart": () => {
+    const link = linked();
+    link.pick(A.id);
+    link.set("usb.name", "Desk Cam");
+    link.line(
+      '{"id":2,"error":{"code":"out_of_range","message":"usb.name: too long"}}',
+    );
+    eq(link.restarting(A.id), false);
+  },
   "an empty patch and no device send nothing": () => {
     const link = linked();
     eq(link.set("led.brightness", 2), []);

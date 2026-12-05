@@ -112,7 +112,7 @@ PluginComponent {
     ]
     readonly property var defaultTabs: ({
             tracking: ["tracking", "zone", "presets"],
-            picture: ["picture", "image"],
+            picture: ["picture", "image", "start"],
             device: ["camera", "sleep", "audio", "gestures", "reset"]
         })
     property var cardTabs: defaultTabs
@@ -258,7 +258,7 @@ PluginComponent {
         return mode in Labels.labelsFor("tracking.mode") ? "Tracking" : Describe.humanize(mode);
     }
     // "Pick camera" while the picker still has to be used: no camera picked, a usable one listed
-    readonly property string pillText: link.device !== null && link.device.support === "unsupported" ? "Unsupported" : link.device === null && link.anyUsable ? "Pick camera" : !available ? Devices.offlineText(link.device) : !live ? "Asleep" : modeText
+    readonly property string pillText: link.device !== null && link.device.support === "unsupported" ? "Unsupported" : link.device === null && link.anyUsable ? "Pick camera" : !available ? (link.restarting ? "Restarting" : Devices.offlineText(link.device)) : !live ? "Asleep" : modeText
     readonly property string statusText: {
         if (problem !== null)
             return problem.title;
@@ -267,7 +267,7 @@ PluginComponent {
         if (link.device.support === "unsupported")
             return "Not supported by obsbot4linux";
         if (!available)
-            return Devices.unavailableLine(link.device, "Unplugged");
+            return link.restarting ? "Restarting, back in about 20 s" : Devices.unavailableLine(link.device, "Unplugged");
         const target = link.value("tracking.target.detected");
         const mode = Describe.choices(link.device, "tracking.mode", labels("tracking.mode")).find(c => c.value === link.value("tracking.mode"));
         return live ? "Awake · " + (mode ? mode.label : "") + (target === false && link.value("tracking.mode") !== "static" ? " · searching" : "") : "Asleep · lens stowed";
@@ -712,6 +712,19 @@ PluginComponent {
                         controlled: true
                         expanded: root.isOpen("image")
                         onToggleRequested: root.toggleOpen("image")
+                    }
+                }
+
+                DelegateChoice {
+                    roleValue: "start"
+                    StartSection {
+                        width: parent.width
+                        cardId: "start"
+                        arranger: popout
+                        ctl: root
+                        controlled: true
+                        expanded: root.isOpen("start")
+                        onToggleRequested: root.toggleOpen("start")
                     }
                 }
 

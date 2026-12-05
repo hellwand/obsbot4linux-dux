@@ -15,6 +15,8 @@ import { choices, has, limit } from "../../lib/describe.mjs";
 import { marker, unsupportedHint, usable } from "../../lib/devices.mjs";
 import { presetSlots } from "../../lib/lists.mjs";
 import { moveRequest, moveSpec, stepTarget } from "../../lib/gimbal.mjs";
+import { patch as startPatch } from "../../lib/start.mjs";
+import { problem as usbNameProblem } from "../../lib/usbname.mjs";
 import { HELLO } from "../fixtures/fakes.mjs";
 
 const daemon = process.env.OBSBOT4LINUXD;
@@ -225,6 +227,101 @@ test("unplugging the selected unsupported device: it goes, nothing is chosen for
       5000,
       "the re-plug",
     );
+  } finally {
+    n.stop();
+  }
+});
+
+// obsbot4linux 1.5.0: a start setting that needs an unset one goes out as one set with the
+// requirement first, which the daemon takes (it checks `requires` with the patch applied); a
+// clear is a set of null
+test("fake-a: a start setting with its unset requirement in one set, then cleared", async () => {
+  const n = await connected();
+  try {
+    n.run(n.link.pick(A));
+    const P = "power_on.settings.";
+    const state = () => n.link.state();
+    assert.equal(n.link.shown(P + "exposure.mode"), null);
+    const patch = startPatch(
+      n.link.device(),
+      state(),
+      n.link.own,
+      P + "exposure.compensation",
+      12,
+    );
+    assert.deepEqual(Object.keys(patch), [
+      P + "exposure.mode",
+      P + "exposure.compensation",
+    ]);
+    n.run(n.link.setPatch(patch));
+    await n.until(() => n.link.own.size === 0, 5000, "the reply");
+    assert.deepEqual(n.failures, []);
+    await n.until(
+      () => n.link.shown(P + "exposure.compensation") === 12,
+      5000,
+      "the stored compensation",
+    );
+    assert.equal(n.link.shown(P + "exposure.mode"), "auto");
+    n.run(
+      n.link.setPatch(
+        startPatch(
+          n.link.device(),
+          state(),
+          n.link.own,
+          P + "exposure.mode",
+          null,
+        ),
+      ),
+    );
+    await n.until(() => n.link.own.size === 0, 5000, "the reply");
+    assert.deepEqual(n.failures, []);
+    await n.until(
+      () =>
+        n.link.shown(P + "exposure.mode") === null &&
+        n.link.shown(P + "exposure.compensation") === null,
+      5000,
+      "both cleared",
+    );
+  } finally {
+    n.stop();
+  }
+});
+
+// usb.name restarts the camera (the fake is gone for 1 s): one set with the leaf alone, the
+// device shows as restarting while it is gone and not after it is back
+test("fake-a: a new USB name restarts the camera and it comes back", async () => {
+  const n = await connected();
+  try {
+    n.run(n.link.pick(A));
+    assert.equal(usbNameProblem(n.link.device(), "Desk Cam"), null);
+    const effects = n.link.set("usb.name", "Desk Cam");
+    assert.deepEqual(
+      effects.filter((e) => "write" in e).map((e) => JSON.parse(e.write).set),
+      [{ "usb.name": "Desk Cam" }],
+    );
+    n.run(effects);
+    assert.equal(n.link.restarting(A), true);
+    await n.until(
+      () => n.link.device()?.available === false,
+      5000,
+      "the camera goes",
+    );
+    assert.equal(n.link.restarting(A), true);
+    await n.until(
+      () => n.link.device()?.available === true,
+      10000,
+      "the camera is back",
+    );
+    assert.equal(n.link.restarting(A), false);
+    assert.deepEqual(n.failures, []);
+    await n.until(
+      () => n.link.shown("usb.name") === "Desk Cam",
+      5000,
+      "the new name",
+    );
+    // the daemon refuses a mixed set, so the widget never sends one
+    const mixed = n.link.setPatch({ "usb.name": "Other", "led.brightness": 1 });
+    assert.equal(mixed.filter((e) => "write" in e).length, 0);
   } finally {
     n.stop();
   }

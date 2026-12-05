@@ -6,6 +6,7 @@ import "lib/link.mjs" as LinkModule
 import "lib/describe.mjs" as Describe
 import "lib/devices.mjs" as Devices
 import "lib/protocol.mjs" as Protocol
+import "lib/start.mjs" as Start
 import "lib/values.mjs" as Values
 
 // The link of one widget instance (bar widget, Control Center tile, desktop widget) to the
@@ -51,6 +52,8 @@ Item {
     readonly property bool usable: device !== null && Devices.usable(device)
     // Some listed device is usable, selected or not ("Hide without camera")
     readonly property bool anyUsable: Devices.anyUsable(devices)
+    // A set of ours restarts the camera (usb.name): from the request until it is back
+    readonly property bool restarting: revision >= 0 && link !== null && deviceId !== "" && link.restarting(deviceId)
     readonly property bool awake: usable && camState !== null && camState.asleep !== true
     // The target of the last own gimbal move and when it went out ({pan, tilt, at}): the base of
     // the next arrow step, and what holds back a click on the preview while the gimbal is on its way
@@ -99,6 +102,22 @@ Item {
     // The defaults reset of these leaves as one patch, or null (lib/values.mjs defaults)
     function defaultsPatch(paths) {
         return revision >= 0 && link !== null ? Values.defaults(device, camState, link.own, paths) : null;
+    }
+    // A start setting (power_on.settings.*, lib/start.mjs): its chips, whether it can be set now
+    // ({ block, adds }) and the one patch for a pick (null when the daemon would refuse it)
+    function startChoices(path, labels) {
+        return revision >= 0 ? Start.choices(device, path, labels) : [];
+    }
+    function startGate(path) {
+        return revision >= 0 && link !== null ? Start.gate(device, camState, link.own, path) : ({
+                block: {
+                    reason: "unavailable"
+                },
+                adds: []
+            });
+    }
+    function startPatch(path, value) {
+        return revision >= 0 && link !== null ? Start.patch(device, camState, link.own, path, value) : null;
     }
     function limit(path) {
         return revision >= 0 ? Describe.limit(device, path) : null;

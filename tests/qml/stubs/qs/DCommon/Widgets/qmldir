@@ -1,3 +1,8 @@
 module qs.DCommon.Widgets
 DFilterChips 1.0 DFilterChips.qml
 DSlider 1.0 DSlider.qml
+DIcon 1.0 DIcon.qml
+DIconButton 1.0 DIconButton.qml
+DButton 1.0 DButton.qml
+DTextField 1.0 DTextField.qml
+DToggle 1.0 DToggle.qml

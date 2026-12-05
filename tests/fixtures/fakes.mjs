@@ -142,6 +142,18 @@ export const STATES = {
       on_air: { active: false, apps: [] },
       power_on: {
         mode: "static",
+        settings: {
+          exposure: { compensation: null, mode: null, region: null },
+          focus: { mode: null, region: null },
+          image: {
+            contrast: null,
+            hue: null,
+            saturation: null,
+            sharpness: null,
+            white_balance: { auto: null, temperature: null },
+          },
+          tracking: { profile: null },
+        },
         start: {
           mode: "normal",
           pose: { pan: 0, tilt: 0, zoom: 1 },
@@ -161,6 +173,7 @@ export const STATES = {
         speed: "lazy",
         target: { box: null, detected: false },
       },
+      usb: { name: "OBSBOT Tiny 2 Lite StreamCamera" },
       views: [],
       zone: {
         area: { pan: { max: 150, min: -150 }, tilt: { max: 90, min: -70 } },

@@ -770,6 +770,224 @@ export default {
    ],
    "settle_ms": 3000
   },
+  "power_on.settings.exposure.compensation": {
+   "type": "number",
+   "label": "Exposure compensation at power-on",
+   "readonly": false,
+   "nullable": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 0,
+   "max": 18,
+   "step": 1,
+   "precision": 1,
+   "requires": [
+    {
+     "path": "power_on.settings.exposure.mode",
+     "equals": "auto"
+    }
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.exposure.mode": {
+   "type": "enum",
+   "label": "Exposure at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "values": [
+    "auto",
+    "manual"
+   ],
+   "writable": [
+    "auto"
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.exposure.region": {
+   "type": "enum",
+   "label": "Exposure metering at power-on",
+   "readonly": false,
+   "nullable": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "values": [
+    "face",
+    "global"
+   ],
+   "writable": [
+    "face",
+    "global"
+   ],
+   "requires": [
+    {
+     "path": "power_on.settings.exposure.mode",
+     "equals": "auto"
+    }
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.focus.mode": {
+   "type": "enum",
+   "label": "Focus at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "values": [
+    "continuous",
+    "manual"
+   ],
+   "writable": [
+    "continuous"
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.focus.region": {
+   "type": "enum",
+   "label": "Focus region at power-on",
+   "readonly": false,
+   "nullable": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "values": [
+    "face",
+    "global"
+   ],
+   "writable": [
+    "face",
+    "global"
+   ],
+   "requires": [
+    {
+     "path": "power_on.settings.focus.mode",
+     "equals": "continuous"
+    }
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.contrast": {
+   "type": "number",
+   "label": "Contrast at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "precision": 1,
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.hue": {
+   "type": "number",
+   "label": "Hue at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "precision": 1,
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.saturation": {
+   "type": "number",
+   "label": "Saturation at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "precision": 1,
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.sharpness": {
+   "type": "number",
+   "label": "Sharpness at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "precision": 1,
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.white_balance.auto": {
+   "type": "bool",
+   "label": "Automatic white balance at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "writable": [
+    "false"
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.image.white_balance.temperature": {
+   "type": "number",
+   "label": "White balance temperature at power-on",
+   "readonly": false,
+   "nullable": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "min": 2000,
+   "max": 10000,
+   "step": 100,
+   "unit": "K",
+   "precision": 1,
+   "requires": [
+    {
+     "path": "power_on.settings.image.white_balance.auto",
+     "equals": false
+    }
+   ],
+   "settle_ms": 3000
+  },
+  "power_on.settings.tracking.profile": {
+   "type": "enum",
+   "label": "Tracking profile at power-on",
+   "readonly": false,
+   "nullable": true,
+   "writable_null": true,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "values": [
+    "standard",
+    "sport"
+   ],
+   "writable": [
+    "standard",
+    "sport"
+   ],
+   "settle_ms": 3000
+  },
   "power_on.start.mode": {
    "type": "enum",
    "label": "Initial tracking mode",
@@ -780,11 +998,13 @@ export default {
    "no_effect": false,
    "values": [
     "normal",
+    "upper_body",
     "close_up",
     "unset"
    ],
    "writable": [
     "normal",
+    "upper_body",
     "unset"
    ],
    "settle_ms": 3000
@@ -1064,6 +1284,22 @@ export default {
    "nullable": false,
    "readback": true,
    "no_effect": false
+  },
+  "usb.name": {
+   "type": "string",
+   "label": "USB name",
+   "readonly": false,
+   "nullable": false,
+   "readback": true,
+   "asleep": "unknown",
+   "no_effect": false,
+   "max_len": 31,
+   "ascii": true,
+   "default": "OBSBOT Tiny 2 Lite StreamCamera",
+   "settle_ms": 3000,
+   "warning": [
+    "restart"
+   ]
   },
   "views": {
    "type": "list",
@@ -1528,6 +1764,33 @@ export default {
   "preset.save": {
    "label": "Save a preset",
    "params": {
+    "mode": {
+     "type": "enum",
+     "label": "Tracking mode applied on recall (cannot be read back)",
+     "readonly": false,
+     "nullable": false,
+     "readback": false,
+     "no_effect": false,
+     "values": [
+      "static",
+      "normal",
+      "upper_body",
+      "close_up",
+      "headless",
+      "lower_body",
+      "group"
+     ],
+     "writable": [
+      "static",
+      "normal",
+      "upper_body",
+      "close_up",
+      "headless",
+      "lower_body",
+      "group"
+     ],
+     "optional": true
+    },
     "name": {
      "type": "string",
      "label": "Name",
@@ -1581,6 +1844,51 @@ export default {
     }
    },
    "asleep": "ignored"
+  },
+  "preset.set_mode": {
+   "label": "Set the tracking mode a preset applies on recall",
+   "params": {
+    "mode": {
+     "type": "enum",
+     "label": "Tracking mode applied on recall (cannot be read back)",
+     "readonly": false,
+     "nullable": false,
+     "readback": false,
+     "no_effect": false,
+     "values": [
+      "static",
+      "normal",
+      "upper_body",
+      "close_up",
+      "headless",
+      "lower_body",
+      "group",
+      "keep"
+     ],
+     "writable": [
+      "static",
+      "normal",
+      "upper_body",
+      "close_up",
+      "headless",
+      "lower_body",
+      "group",
+      "keep"
+     ]
+    },
+    "slot": {
+     "type": "number",
+     "label": "Preset slot",
+     "readonly": false,
+     "nullable": false,
+     "readback": true,
+     "no_effect": false,
+     "min": 0,
+     "max": 2,
+     "step": 1
+    }
+   },
+   "asleep": "unknown"
   },
   "sleep": {
    "label": "Sleep",

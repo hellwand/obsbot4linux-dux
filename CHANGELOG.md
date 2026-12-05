@@ -8,6 +8,32 @@ the change) are credited at the end of their line as `(#N, thanks @handle)`.
 
 ## [Unreleased]
 
+Needs obsbot4linux 1.5.0 for the start settings and the camera name (with an older daemon the
+card and the name field stay hidden).
+
+### Added
+
+- A "Start settings" card (Picture tab, closed by default): the picture the camera applies each
+  time it is powered on (`power_on.settings.*`): tracking profile, focus and focus region,
+  exposure, metering and backlight compensation, white balance and colour temperature, contrast,
+  saturation, sharpness and hue. Each shows "Not set" while the camera stores none and offers it
+  where the description allows a null write (`writable_null`); values the daemon refuses (manual
+  focus and exposure, automatic white balance, which it only reads) show but cannot be picked. A
+  setting that needs another one (`requires`) sets that one first in the same request while it is
+  not set, and is greyed out with the reason while it holds another value. Its switch in the
+  settings is `cardStart` (#205).
+- The camera name (`usb.name`) in the Camera card: the current name, a field with "Rename" and a
+  "Factory name" button. Names obsbot4linux refuses cannot be sent (the field says why). A rename
+  restarts the camera, so it is confirmed in place first; the preview stops, and the header and
+  the card show the camera as restarting until it is back (#205).
+- "Upper Body" is the name of the new start mode `upper_body` of obsbot4linux 1.5.0 (#205).
+
+### Changed
+
+- A set that names a leaf with `warning: restart` together with another leaf is no longer sent
+  (obsbot4linux 1.5.0 refuses it); the widget reports it instead (#205).
+- The test fixtures and the e2e daemon are synced to obsbot4linux 1.5.0-rc.1 (#205).
+
 ## [1.3.0] - 2026-12-04
 
 Works with obsbot4linux 1.3.0 (no new daemon feature needed). Verified live: a click near the

@@ -139,6 +139,13 @@ PluginSettings {
 
     ToggleSetting {
         visible: !root.desktopInstance
+        settingKey: "cardStart"
+        label: "Start settings"
+        defaultValue: true
+    }
+
+    ToggleSetting {
+        visible: !root.desktopInstance
         settingKey: "cardAudio"
         label: "Audio"
         defaultValue: true
