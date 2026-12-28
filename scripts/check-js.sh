@@ -37,7 +37,7 @@ find_qml() {
 	local dir
 	while IFS= read -r dir; do
 		if [ -n "$dir" ] && [ -x "$dir/qml" ] && [ -f "$dir/qml" ] &&
-			QT_QPA_PLATFORM=offscreen "$dir/qml" --version 2>&1 | grep -q -E ' 6\.[0-9]+'; then
+			grep -q -E ' 6\.[0-9]+' < <(QT_QPA_PLATFORM=offscreen "$dir/qml" --version 2>&1); then
 			printf '%s\n' "$dir/qml"
 			return 0
 		fi
@@ -102,7 +102,7 @@ printf '%s\n' "$qml_out" | grep -F 'check-js:' || true
 	printf '%s\n' "$qml_out" >&2
 	die "qml: tests failed or did not load (exit $status)"
 }
-printf '%s\n' "$qml_out" | grep -q -F "check-js: $node_summary" ||
+grep -q -F "check-js: $node_summary" <<<"$qml_out" ||
 	die "qml ran another number of tests than node ($node_summary)"
 
 echo "check-js: ok ($node_summary in node and in qml)"

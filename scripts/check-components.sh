@@ -37,7 +37,7 @@ find_qml() {
 	local dir
 	while IFS= read -r dir; do
 		if [ -n "$dir" ] && [ -x "$dir/qml" ] && [ -f "$dir/qml" ] &&
-			QT_QPA_PLATFORM=offscreen "$dir/qml" --version 2>&1 | grep -q -E ' 6\.[0-9]+'; then
+			grep -q -E ' 6\.[0-9]+' < <(QT_QPA_PLATFORM=offscreen "$dir/qml" --version 2>&1); then
 			printf '%s\n' "$dir/qml"
 			return 0
 		fi
@@ -57,7 +57,7 @@ for t in "${tests[@]}"; do
 	name=${t#"$repo"/}
 	status=0
 	out=$(QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 timeout 60 "$qml" -I "$repo/tests/qml/stubs" "$t" 2>&1) || status=$?
-	if [ "$status" -eq 0 ] && printf '%s\n' "$out" | grep -q -E 'check-components: [1-9][0-9]* passed, 0 failed'; then
+	if [ "$status" -eq 0 ] && grep -q -E 'check-components: [1-9][0-9]* passed, 0 failed' <<<"$out"; then
 		echo "ok   $name: $(printf '%s\n' "$out" | grep -o -E '[0-9]+ passed' | tail -n 1)"
 	else
 		echo "FAIL $name (exit $status)" >&2
